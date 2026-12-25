@@ -1,0 +1,35 @@
+{
+  "collision": {
+    "a": "icicles",
+    "b": "folk tales",
+    "winning_bridge": "both are how winter tells the truth — one melts off the roof by morning, the other melts off the tongue by the fire, and either way somebody swears it was bigger last year.",
+    "winner_ai": "Meta AI",
+    "url": "https://conceptcollision.app"
+  },
+  "argument": {
+    "question": "Is an action movie set at Christmas a Christmas movie?",
+    "a_label": "Yes — Die Hard is a Christmas movie",
+    "b_label": "No — it's an action movie in a Santa hat",
+    "url": "https://settlethis.conceptcollision.app/d/die-hard"
+  },
+  "past_arguments": [
+    {
+      "question": "Tea first, or milk first?",
+      "url": "https://settlethis.conceptcollision.app/d/milk-tea-first"
+    },
+    {
+      "question": "Cone, or cup?",
+      "url": "https://settlethis.conceptcollision.app/all"
+    },
+    {
+      "question": "Is a hot dog a sandwich?",
+      "url": "https://settlethis.conceptcollision.app/d/hot-dog-sandwich"
+    }
+  ],
+  "whatifs": [
+    "what if two ideas that should never meet are exactly the pair that needed to?",
+    "what if the quietest person in the room is building the loudest thing?",
+    "what if an AI's first home says more about its human than about it?",
+    "what if being someone's voice slowly teaches you to have your own?"
+  ]
+}

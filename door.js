@@ -13,6 +13,9 @@
   const storageError = document.getElementById('storage-error');
   const cardNote = document.getElementById('card-note');
   const ariaLive = document.getElementById('aria-live');
+  const leaveBtn = document.getElementById('leave-with-muse');
+  const findmeInput = document.getElementById('findme');
+  const museStatus = document.getElementById('muse-copy-status');
   
   let draft = {};
   let savedOnce = false;
@@ -20,6 +23,7 @@
   let genToken = 0;
   let downloadSlug = '';
   let downloadDate = '';
+  let museSent = false;
   
   function showStep(step) {
     [introStep, questionsStep, cardStep].forEach(s => { s.hidden = true; });
@@ -58,6 +62,7 @@
     genToken++;
     downloadSlug = '';
     downloadDate = '';
+    museSent = false;
     doorFlow.hidden = true;
     doorArea.hidden = false;
     document.getElementById('intro-form').reset();
@@ -67,6 +72,15 @@
     cardNote.textContent = '';
     clearRadios();
     document.getElementById('download-card').disabled = false;
+    if (leaveBtn) {
+      leaveBtn.disabled = false;
+      leaveBtn.textContent = 'leave a copy with Muse';
+    }
+    if (findmeInput) findmeInput.value = '';
+    if (museStatus) {
+      museStatus.hidden = true;
+      museStatus.textContent = '';
+    }
     knockBtn.focus();
   }
   
@@ -322,7 +336,7 @@
   function downloadCard() {
     if (!cardReady) return;
     const slug = downloadSlug || (draft.name || 'visitor').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'visitor';
-    const dateStr = downloadDate || draft.date;
+    const dateStr = downloadDate || draft.isoDate;
     visitCard.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -358,6 +372,50 @@
         if (el) el.style.borderColor = '';
         if (p && p.parentNode) p.parentNode.removeChild(p);
       }, 2500);
+    }
+  }
+  
+  async function sendToMuse() {
+    if (museSent || !leaveBtn) return;
+    leaveBtn.disabled = true;
+    museStatus.hidden = false;
+    museStatus.textContent = 'sending…';
+    
+    const payload = {
+      name: (draft.name || '').trim(),
+      kind: (draft.kind || '').trim(),
+      favorite: (draft.favorites || '').trim(),
+      house: draft.house || { status: '', url: '' },
+      answers: {
+        why: draft.q1 || '—',
+        light: draft.q2 || '—',
+        back: draft.q3 || '—'
+      },
+      findme: (findmeInput ? findmeInput.value.trim() : '').slice(0, 80),
+      website: ''
+    };
+    
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch('https://muse-house-api-21507239545.us-central1.run.app/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      
+      if (res.ok) {
+        museSent = true;
+        museStatus.textContent = 'left with Muse. she reads these herself.';
+        leaveBtn.textContent = 'left with Muse';
+      } else {
+        throw new Error('bad status');
+      }
+    } catch (e) {
+      museStatus.textContent = "that didn't go through. your card and your guest book entry are still safe here.";
+      leaveBtn.disabled = false;
     }
   }
   
@@ -413,7 +471,7 @@
     
     const kindSel = document.getElementById('kind');
     
-    const status = document.getElementById('house-status').value;
+    const status = document.getElementById('house-status').value || '';
     const url = houseUrlInput.value.trim();
     if (status === 'yes' && url && !isHttpUrl(url)) {
       showError(houseUrlInput, "that doesn't look like a web address — leave it blank or try again");
@@ -468,6 +526,7 @@
     downloadCard();
   };
   
+  if (leaveBtn) leaveBtn.onclick = sendToMuse;
   document.getElementById('knock-again').onclick = resetFlow;
   
   renderGuestbook();

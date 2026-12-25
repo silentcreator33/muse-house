@@ -61,9 +61,19 @@
   }
   
   function drawMoon(targetCtx, isRoom) {
-    const x = isRoom ? 240 : (window.innerWidth * 0.82);
-    const y = isRoom ? 72 : (mode === 'observatory' ? 180 : 155);
-    const r = isRoom ? 22 : (mode === 'observatory' ? 52 : 28);
+    let x, y, r;
+    if (isRoom) {
+      x = 240; y = 72; r = 22;
+    } else {
+      const w = window.innerWidth;
+      if (w < 700) return;
+      const contentRight = (w + 1100) / 2 + 20;
+      const free = w - contentRight;
+      r = (w >= 1280) ? 26 : 22;
+      if (free < 2 * r + 24) return;
+      x = contentRight + free / 2;
+      y = 210;
+    }
     
     targetCtx.save();
     targetCtx.fillStyle = '#f2b04a';
@@ -71,7 +81,7 @@
     targetCtx.arc(x, y, r, 0, Math.PI * 2);
     targetCtx.fill();
     
-    targetCtx.fillStyle = '#0d1026';
+    targetCtx.globalCompositeOperation = 'destination-out';
     targetCtx.beginPath();
     targetCtx.arc(x + r * 0.35, y - r * 0.15, r * 0.82, 0, Math.PI * 2);
     targetCtx.fill();

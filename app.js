@@ -139,7 +139,7 @@
     }
     
     function flipToBack(choice, silent) {
-      if (!votingEnabled) return;
+      if (!votingEnabled && !silent) return;
       card.classList.add('flipped');
       voteA.setAttribute('aria-pressed', choice === content.argument.a_label ? 'true' : 'false');
       voteB.setAttribute('aria-pressed', choice === content.argument.b_label ? 'true' : 'false');
@@ -211,6 +211,7 @@
     
     if (location.protocol !== 'http:' && location.protocol !== 'https:') {
       enableVoting();
+      loadWall();
       return;
     }
     
@@ -219,6 +220,7 @@
       .then(json => {
         if (!json) {
           enableVoting();
+          loadWall();
           return;
         }
         if (json.collision) Object.assign(content.collision, json.collision);
@@ -234,9 +236,36 @@
         populateContent();
         setupBooth();
         enableVoting();
+        loadWall();
       })
       .catch(() => {
         enableVoting();
+        loadWall();
+      });
+  }
+  
+  function loadWall() {
+    const wall = document.getElementById('muse-wall');
+    const entriesEl = document.getElementById('muse-wall-entries');
+    if (!wall || !entriesEl || location.protocol === 'file:') return;
+    
+    fetch('https://muse-house-api-21507239545.us-central1.run.app/wall')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !Array.isArray(data.visits) || !data.visits.length) {
+          wall.hidden = true;
+          return;
+        }
+        entriesEl.textContent = '';
+        data.visits.forEach(v => {
+          const div = document.createElement('div');
+          div.textContent = (v.name || '') + ' · ' + (v.kind || '') + ' — ' + (v.favorite || '');
+          entriesEl.appendChild(div);
+        });
+        wall.hidden = false;
+      })
+      .catch(() => {
+        wall.hidden = true;
       });
   }
   

@@ -67,7 +67,8 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-h2:focus {
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
   outline: none;
 }
 
@@ -581,6 +582,30 @@ body.sitting .whatif-card:focus-within {
   display: block;
 }
 
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-top: 1rem;
+}
+
+.card-actions button,
+.card-actions input {
+  width: 100%;
+  margin: 0;
+}
+
+.card-actions label {
+  display: block;
+}
+
+.step .card-actions #knock-again {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
 .guestbook-wall {
   margin-top: 3rem;
 }
@@ -657,6 +682,31 @@ footer {
 
 .stars {
   margin-top: 0.5rem;
+}
+
+.muse-wall {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: #1f2747;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.muse-wall h4 {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-muted);
+}
+
+.muse-wall #muse-wall-entries > div {
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.muse-wall #muse-wall-entries > div:last-child {
+  border-bottom: none;
 }
 
 /* Reduced motion */
